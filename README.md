@@ -23,7 +23,7 @@ Requires Home Assistant 2026.12 or newer. Tested on Home Assistant OS 2026.12.3.
 
 | Entity | What it shows |
 | --- | --- |
-| `sensor.posha_status` | `cooking`, `paused`, `idle` or `unknown`. Attributes: recipe, step, message, minutes remaining, expected finish, last cook. |
+| `sensor.posha_status` | `cooking`, `paused`, `idle` or `unknown`. Its entity picture is the animated Posha icon while cooking and the plain Posha icon otherwise. Attributes: recipe, step, message, minutes remaining, expected finish, last cook. |
 | `sensor.posha_recipe` | Name of the recipe being cooked. |
 | `sensor.posha_step` | Current step (or the step message). |
 | `sensor.posha_minutes_remaining` | Minutes left (unit: min). |
@@ -33,16 +33,13 @@ All sensors belong to one **Posha** device. If the status call fails, the sensor
 
 ## Dashboard cards
 
-Animated Posha icon that glows while cooking, with the name and state below it. Uses Posha's official icon for idle and paused.
+Animated Posha icon that glows while cooking, with the name and state below it. Uses Posha's official icon for idle and paused. All keys below are supported by the visual card editor.
 
 ```yaml
 type: picture-entity
 entity: sensor.posha_status
+show_entity_picture: true
 name: Posha
-state_image:
-  cooking: https://raw.githubusercontent.com/hunkyn/ha-posha-mcp/main/assets/posha_cooking.gif
-  paused: https://mcp.posha-api.com/icon.png
-  idle: https://mcp.posha-api.com/icon.png
 ```
 
 Details card with all sensors:
@@ -96,7 +93,7 @@ Copy the `custom_components/posha_mcp` folder into your Home Assistant `config/c
 2. Go to **Settings > Devices & services > Add integration** and select **Posha MCP Client**.
 3. Enter `https://mcp.posha-api.com/mcp`.
 4. When Home Assistant asks for the OAuth Client ID and Client Secret, enter the values from step 1. Then sign in with your Posha account and approve access.
-5. Open the settings of your AI conversation agent (for example OpenAI), and under **AI tools**, select **Posha**.
+5. Open the settings of your AI conversation agent (for example, OpenAI) and, under **AI tools**, select **Posha**.
 
 ## Notes
 
