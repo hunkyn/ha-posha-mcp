@@ -1,4 +1,4 @@
-"""The Posha MCP Client integration."""
+"""The Model Context Protocol integration."""
 
 from dataclasses import dataclass
 import hashlib
@@ -25,12 +25,21 @@ from .coordinator import (
     ModelContextProtocolCoordinator,
     TokenManager,
 )
+from .status import PoshaStatusCoordinator
 
 __all__ = [
     "DOMAIN",
 ]
 
 API_PROMPT = "The following tools are available from a remote server named {name}."
+
+
+@dataclass
+class PoshaRuntimeData:
+    """Runtime data for a Posha MCP Client config entry."""
+
+    tools: ModelContextProtocolCoordinator
+    status: PoshaStatusCoordinator
 
 
 async def async_get_config_entry_implementation(
@@ -111,7 +120,7 @@ async def async_setup_entry(
     api_id = f"{DOMAIN}-{entry.data.get(CONF_SLUG, entry.entry_id)}"
     unsub = llm.async_register_api(
         hass,
-        PoshaMcpAPI(
+        ModelContextProtocolAPI(
             hass=hass,
             id=api_id,
             name=entry.title,
@@ -120,18 +129,28 @@ async def async_setup_entry(
     )
     entry.async_on_unload(unsub)
 
-    entry.runtime_data = coordinator
+    status_coordinator = PoshaStatusCoordinator(hass, entry, token_manager)
+    # Do not fail the whole entry when the live status call fails: the AI tools
+    # keep working and the sensors become available again on the next poll.
+    await status_coordinator.async_refresh()
+
+    entry.runtime_data = PoshaRuntimeData(
+        tools=coordinator,
+        status=status_coordinator,
+    )
+    await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
 
 
 async def async_unload_entry(
     hass: HomeAssistant, entry: ModelContextProtocolConfigEntry
-) -> None:
+) -> bool:
     """Unload a config entry."""
+    return await hass.config_entries.async_unload_platforms(entry, ["sensor"])
 
 
 @dataclass(kw_only=True)
-class PoshaMcpAPI(llm.API):
-    """Define an object to hold the Posha MCP tools API."""
+class ModelContextProtocolAPI(llm.API):
+    """Define an object to hold the Model Context Protocol API."""
 
     coordinator: ModelContextProtocolCoordinator
 

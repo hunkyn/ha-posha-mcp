@@ -15,7 +15,63 @@ It is based on Home Assistant's built-in **Model Context Protocol Client** integ
 
 The tools appear as a set of AI tools in Home Assistant, named after the server (for example **Posha**). Use them with an AI conversation agent in Assist (OpenAI, Google Gemini, Anthropic or Ollama).
 
+The integration also polls Posha's `get_current_cook` tool every 60 seconds and creates status sensors, so you can show live cooking status on a dashboard and use it in automations.
+
 Requires Home Assistant 2026.12 or newer. Tested on Home Assistant OS 2026.12.3.
+
+## Status sensors
+
+| Entity | What it shows |
+| --- | --- |
+| `sensor.posha_status` | `cooking`, `paused`, `idle` or `unknown`. Attributes: recipe, step, message, minutes remaining, expected finish, last cook. |
+| `sensor.posha_recipe` | Name of the recipe being cooked. |
+| `sensor.posha_step` | Current step (or the step message). |
+| `sensor.posha_minutes_remaining` | Minutes left (unit: min). |
+| `sensor.posha_expected_finish` | Expected finish time (timestamp). |
+
+All sensors belong to one **Posha** device. If the status call fails, the sensors become unavailable until the next good poll; the AI tools keep working.
+
+## Dashboard cards
+
+Animated Posha icon that glows while cooking, with the name and state below it. Uses Posha's official icon for idle and paused.
+
+```yaml
+type: picture-entity
+entity: sensor.posha_status
+name: Posha
+state_image:
+  cooking: https://raw.githubusercontent.com/hunkyn/ha-posha-mcp/main/assets/posha_cooking.gif
+  paused: https://mcp.posha-api.com/icon.png
+  idle: https://mcp.posha-api.com/icon.png
+```
+
+Details card with all sensors:
+
+```yaml
+type: entities
+title: Posha
+entities:
+  - entity: sensor.posha_status
+  - entity: sensor.posha_recipe
+  - entity: sensor.posha_step
+  - entity: sensor.posha_minutes_remaining
+  - entity: sensor.posha_expected_finish
+```
+
+Example automation: send a phone notice when cooking ends.
+
+```yaml
+trigger:
+  - trigger: state
+    entity_id: sensor.posha_status
+    from: cooking
+    to: idle
+    for: "00:01:00"
+action:
+  - action: notify.mobile_app_your_phone
+    data:
+      message: "Posha finished cooking."
+```
 
 ## Install with HACS
 
@@ -40,7 +96,7 @@ Copy the `custom_components/posha_mcp` folder into your Home Assistant `config/c
 2. Go to **Settings > Devices & services > Add integration** and select **Posha MCP Client**.
 3. Enter `https://mcp.posha-api.com/mcp`.
 4. When Home Assistant asks for the OAuth Client ID and Client Secret, enter the values from step 1. Then sign in with your Posha account and approve access.
-5. Open the settings of your AI conversation agent (for example OpenAI) and, under **AI tools**, select **Posha**.
+5. Open the settings of your AI conversation agent (for example OpenAI), and under **AI tools**, select **Posha**.
 
 ## Notes
 
