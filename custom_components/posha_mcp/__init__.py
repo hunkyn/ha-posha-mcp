@@ -1,4 +1,4 @@
-"""The Model Context Protocol integration."""
+"""The Posha MCP Client integration."""
 
 from dataclasses import dataclass
 import hashlib
@@ -138,14 +138,14 @@ async def async_setup_entry(
         tools=coordinator,
         status=status_coordinator,
     )
-    await hass.config_entries.async_forward_entry_setups(entry, ["sensor"])
+    await hass.config_entries.async_forward_entry_setups(entry, ["sensor", "image"])
 
 
 async def async_unload_entry(
     hass: HomeAssistant, entry: ModelContextProtocolConfigEntry
 ) -> bool:
     """Unload a config entry."""
-    return await hass.config_entries.async_unload_platforms(entry, ["sensor"])
+    return await hass.config_entries.async_unload_platforms(entry, ["sensor", "image"])
 
 
 @dataclass(kw_only=True)
