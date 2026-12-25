@@ -1,0 +1,13 @@
+{
+  "domain": "posha_mcp",
+  "name": "Posha MCP Client",
+  "codeowners": ["@hunkyn"],
+  "config_flow": true,
+  "connectivity": ["network"],
+  "dependencies": ["application_credentials"],
+  "documentation": "https://github.com/hunkyn/ha-posha-mcp",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/hunkyn/ha-posha-mcp/issues",
+  "requirements": ["mcp==2.3.0"],
+  "version": "1.0.0"
+}
