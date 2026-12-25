@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import datetime as dt
-
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
@@ -15,6 +13,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN
 from .status import PoshaCookStatus, PoshaStatusCoordinator
@@ -125,8 +124,10 @@ class PoshaRecipeSensor(PoshaBaseSensor):
 
     @property
     def native_value(self) -> str | None:
-        """Return the current recipe name."""
-        return self._status.recipe if self._status else None
+        """Return the current recipe name, or a dash when idle."""
+        if self._status is None:
+            return None
+        return self._status.recipe or "\u2014"
 
 
 class PoshaStepSensor(PoshaBaseSensor):
@@ -140,10 +141,10 @@ class PoshaStepSensor(PoshaBaseSensor):
 
     @property
     def native_value(self) -> str | None:
-        """Return the current step."""
+        """Return the current step, or a dash when idle."""
         if self._status is None:
             return None
-        return self._status.step or self._status.message
+        return self._status.step or self._status.message or "\u2014"
 
     @property
     def extra_state_attributes(self) -> dict[str, object]:
@@ -169,21 +170,34 @@ class PoshaMinutesSensor(PoshaBaseSensor):
 
     @property
     def native_value(self) -> float | None:
-        """Return minutes remaining."""
-        return self._status.minutes_remaining if self._status else None
+        """Return minutes remaining, or 0 when there is no value."""
+        if self._status is None:
+            return None
+        return self._status.minutes_remaining or 0.0
 
 
 class PoshaFinishSensor(PoshaBaseSensor):
     """Expected finish time of the current cook."""
 
     _attr_icon = "mdi:clock-end"
-    _attr_device_class = SensorDeviceClass.TIMESTAMP
 
     def __init__(self, coordinator: PoshaStatusCoordinator, entry: ConfigEntry) -> None:
         """Initialize the finish time sensor."""
         super().__init__(coordinator, entry, "expected_finish", "Expected finish")
 
     @property
-    def native_value(self) -> dt.datetime | None:
-        """Return the expected finish time."""
-        return self._status.expected_finish if self._status else None
+    def native_value(self) -> str | None:
+        """Return the expected finish time as text, or a dash when idle."""
+        if self._status is None:
+            return None
+        if self._status.expected_finish is None:
+            return "\u2014"
+        return dt_util.as_local(self._status.expected_finish).strftime("%I:%M %p").lstrip("0")
+
+    @property
+    def extra_state_attributes(self) -> dict[str, object]:
+        """Return the exact finish time for automations."""
+        status = self._status
+        if status is None or status.expected_finish is None:
+            return {}
+        return {"datetime": status.expected_finish.isoformat()}
