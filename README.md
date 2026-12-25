@@ -28,12 +28,28 @@ Requires Home Assistant 2026.12 or newer. Tested on Home Assistant OS 2026.12.3.
 | `sensor.posha_step` | Current step (or the step message). |
 | `sensor.posha_minutes_remaining` | Minutes left (unit: min). |
 | `sensor.posha_expected_finish` | Expected finish time (timestamp). |
+| `image.posha_cooking_image` | The animated Posha icon while cooking, and the plain Posha icon when paused or idle. |
 
-All sensors belong to one **Posha** device. If the status call fails, the sensors become unavailable until the next good poll; the AI tools keep working.
+All sensors and the `image.posha_cooking_image` entity belong to one **Posha** device. If the status call fails, the sensors become unavailable until the next good poll; the AI tools keep working.
 
 ## Dashboard cards
 
-Animated Posha icon that glows while cooking, with the name and state below it. Uses Posha's official icon for idle and paused. All keys below are supported by the visual card editor.
+One card with the animated Posha icon and all sensor values. The image glows while cooking and shows Posha's official icon for idle and paused. All keys below are supported by the visual card editor.
+
+```yaml
+type: picture-glance
+title: Posha
+image_entity: image.posha_cooking_image
+fit_mode: contain
+entities:
+  - entity: sensor.posha_status
+  - entity: sensor.posha_recipe
+  - entity: sensor.posha_step
+  - entity: sensor.posha_minutes_remaining
+  - entity: sensor.posha_expected_finish
+```
+
+Icon-only card, if you prefer just the picture with the state below it:
 
 ```yaml
 type: picture-entity
@@ -42,7 +58,7 @@ show_entity_picture: true
 name: Posha
 ```
 
-Details card with all sensors:
+Details card with all sensors, without an image:
 
 ```yaml
 type: entities
