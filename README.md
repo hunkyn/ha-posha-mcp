@@ -24,13 +24,13 @@ Requires Home Assistant 2026.12 or newer. Tested on Home Assistant OS 2026.12.3.
 | Entity | What it shows |
 | --- | --- |
 | `sensor.posha_status` | `cooking`, `paused`, `idle` or `unknown`. Its entity picture is the animated Posha icon while cooking and the plain Posha icon otherwise. Attributes: recipe, step, message, minutes remaining, expected finish, last cook. |
-| `sensor.posha_recipe` | Name of the recipe being cooked. |
-| `sensor.posha_step` | Current step (or the step message). |
-| `sensor.posha_minutes_remaining` | Minutes left (unit: min). |
-| `sensor.posha_expected_finish` | Expected finish time (timestamp). |
+| `sensor.posha_recipe` | Name of the recipe being cooked, or `—` when idle. |
+| `sensor.posha_step` | Current step (or the step message), or `—` when idle. |
+| `sensor.posha_minutes_remaining` | Minutes left (unit: min), or `0` when idle. |
+| `sensor.posha_expected_finish` | Expected finish time as text (for example `6:45 PM`), or `—` when idle. The exact timestamp is in the `datetime` attribute. |
 | `image.posha_cooking_image` | The animated Posha icon while cooking, and the plain Posha icon when paused or idle. |
 
-All sensors and the `image.posha_cooking_image` entity belong to one **Posha** device. If the status call fails, the sensors become unavailable until the next good poll; the AI tools keep working.
+All sensors and the `image.posha_cooking_image` entity belong to one **Posha** device. If the status call fails, the sensors become unavailable until the next good poll; the AI tools keep working. The placeholder values keep dashboard tiles visible while nothing is cooking.
 
 ## Dashboard cards
 
@@ -47,6 +47,27 @@ entities:
   - entity: sensor.posha_step
   - entity: sensor.posha_minutes_remaining
   - entity: sensor.posha_expected_finish
+```
+
+Skyrotter Appliance Cards (`custom:appliance-generic-card`) work too:
+
+```yaml
+type: custom:appliance-generic-card
+name: Posha
+entity: sensor.posha_status
+image_off: https://mcp.posha-api.com/icon.png
+image_on: https://raw.githubusercontent.com/hunkyn/ha-posha-mcp/main/assets/posha_cooking.gif
+dim_when_off: false
+show_toggle: false
+extra_tiles:
+  - entity: sensor.posha_recipe
+    name: Recipe
+  - entity: sensor.posha_step
+    name: Step
+  - entity: sensor.posha_minutes_remaining
+    name: Minutes left
+  - entity: sensor.posha_expected_finish
+    name: Finish
 ```
 
 Icon-only card, if you prefer just the picture with the state below it:
