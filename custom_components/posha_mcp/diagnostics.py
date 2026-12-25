@@ -1,6 +1,7 @@
-"""Diagnostics support for the Model Context Protocol integration."""
+"""Diagnostics support for the Posha MCP Client integration."""
 
 from dataclasses import asdict
+import datetime as dt
 from typing import TYPE_CHECKING, Any
 
 import probatio
@@ -15,7 +16,9 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ModelContextProtocolConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    coordinator = entry.runtime_data
+    runtime = entry.runtime_data
+    coordinator = runtime.tools
+    status = runtime.status.data
     server_info = coordinator.server_info
     if TYPE_CHECKING:
         assert server_info is not None
@@ -34,4 +37,19 @@ async def async_get_config_entry_diagnostics(
             }
             for tool in coordinator.data
         ],
+        "current_cook": {
+            "state": status.state if status else None,
+            "recipe": status.recipe if status else None,
+            "step": status.step if status else None,
+            "message": status.message if status else None,
+            "minutes_remaining": status.minutes_remaining if status else None,
+            "expected_finish": (
+                status.expected_finish.isoformat()
+                if status and isinstance(status.expected_finish, dt.datetime)
+                else None
+            ),
+            "expected_finish_text": status.expected_finish_text if status else None,
+            "last_cook": status.last_cook if status else None,
+            "raw": status.raw if status else None,
+        },
     }
