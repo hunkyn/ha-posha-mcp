@@ -20,6 +20,9 @@ from .const import DOMAIN
 from .status import PoshaCookStatus, PoshaStatusCoordinator
 
 POSHA_ICON_URL = "https://mcp.posha-api.com/icon.png"
+POSHA_ANIMATED_URL = (
+    "https://raw.githubusercontent.com/hunkyn/ha-posha-mcp/main/assets/posha_cooking.gif"
+)
 
 
 async def async_setup_entry(
@@ -86,7 +89,9 @@ class PoshaStatusSensor(PoshaBaseSensor):
 
     @property
     def entity_picture(self) -> str | None:
-        """Show the Posha image as the entity picture."""
+        """Show the animated Posha image while cooking, else the Posha icon."""
+        if self._status is not None and self._status.state == "cooking":
+            return POSHA_ANIMATED_URL
         return POSHA_ICON_URL
 
     @property
